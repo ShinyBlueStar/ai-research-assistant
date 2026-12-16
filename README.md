@@ -63,3 +63,37 @@ Each upload gets a fresh UUID. Files are limited to 5 MiB, 100 pages and
 250 passages of up to 1,200 UTF-16 units. Each result includes a one-based
 page and zero-based document ordinal. English full-text rank and cosine
 similarity use different scales. Compare ranks within each method.
+
+## Ask and compare
+
+Use the local profile described above. Pull the local chat model once with
+`docker compose exec ollama ollama pull qwen2.5:3b`. Upload two papers and
+replace the sample IDs with the UUIDs returned by the upload endpoint.
+
+```sh
+api=http://localhost:8080/api/v1
+curl -fsS "$api/ask" -H 'Content-Type: application/json' -d '{
+  "papers":["00000000-0000-0000-0000-000000000001"],
+  "question":"How many participants completed the study?",
+  "strategy":"semantic"
+}'
+curl -fsS "$api/compare" -H 'Content-Type: application/json' -d '{
+  "papers":["00000000-0000-0000-0000-000000000001",
+            "00000000-0000-0000-0000-000000000002"],
+  "question":"Compare the sample sizes and eligibility criteria."
+}'
+```
+
+Ask accepts one paper. Compare accepts two or three distinct papers.
+Questions are limited to 500 characters. Each paper contributes up to five
+passages via semantic retrieval (default) or keyword retrieval.
+The model sees only the question and retrieved passages.
+
+An answered response includes an answer and citations with paper UUID,
+one-based page, stored passage ordinal and exact quote. If any paper has
+no hits, the service skips generation. Missing citations, malformed model
+output and mismatched references produce `insufficient_evidence` with an
+empty citation list. A valid quote proves provenance only. Review each
+claim against the original text to assess support. Model and database
+outages are operational errors. Tests use synthetic passages and scripted
+model outputs and do not measure live model quality.
