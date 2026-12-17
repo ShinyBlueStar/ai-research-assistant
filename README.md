@@ -97,3 +97,35 @@ empty citation list. A valid quote proves provenance only. Review each
 claim against the original text to assess support. Model and database
 outages are operational errors. Tests use synthetic passages and scripted
 model outputs and do not measure live model quality.
+
+## Read-only MCP tools
+
+Start the local profile and database as above. Connect an MCP client using
+HTTP SSE at `http://127.0.0.1:8080/sse`. The server advertises the message
+endpoint `/mcp/message`. Initialize, list tools, then call either tool with
+an uploaded paper UUID.
+
+| Tool | Additional argument | Result |
+| --- | --- | --- |
+| search_paper | query, 1–500 characters | Up to five semantic hits |
+| lookup_page | page, integer 1–100 | Extracted text, capped at 12,000 characters, and a truncation flag |
+
+For model-assisted routing, pull the chat model described above and replace
+the UUID in this example with the upload receipt.
+
+```sh
+curl -fsS http://localhost:8080/api/v1/tools -H 'Content-Type: application/json' -d '{
+  "paper":"00000000-0000-0000-0000-000000000001",
+  "question":"Read page 2"
+}'
+```
+
+The Spring AI adapter discovers tools through a loopback MCP client.
+It disables automatic tool execution and allows one model turn and at
+most one invocation. A missing, multiple, unknown or cross-paper tool
+selection returns HTTP 422. The result contains the tool name and raw
+evidence. The MCP request timeout is 15 seconds. Direct MCP access is
+unauthenticated and intended only for a trusted local machine.
+
+Run `mvn -Dtest=PaperMcpTest test` to exercise real HTTP SSE sessions with
+a fixture-backed store and scripted model responses.

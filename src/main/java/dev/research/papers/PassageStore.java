@@ -39,6 +39,11 @@ public class PassageStore {
         });
     }
 
+    public List<String> page(UUID id, int page) {
+        return db.queryForList("SELECT body FROM passage WHERE paper=? AND page=? ORDER BY ordinal",
+                String.class, id, page);
+    }
+
     public record Hit(UUID paper, int page, int ordinal, String text, double score) {}
 
     public List<Hit> search(UUID paper, String query, int limit, boolean semantic) {
