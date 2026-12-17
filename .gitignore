@@ -7,3 +7,7 @@ target/
 !.env.example
 *.log
 /uploads/
+
+.venv/
+__pycache__/
+*.jsonl

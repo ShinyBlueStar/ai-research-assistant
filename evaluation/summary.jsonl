@@ -1,0 +1,2 @@
+{"strategy": "keyword", "completed": 30, "attempted": 30, "recall_at_5": 0.75, "citation_precision": 1.0, "cited_all_expected": 0.75, "correct_abstention": 1, "median_seconds": 0.011858464999988882, "tokens": null, "cost": null}
+{"strategy": "semantic", "completed": 30, "attempted": 30, "recall_at_5": 0.9583333333333334, "citation_precision": 1.0, "cited_all_expected": 0.75, "correct_abstention": 1, "median_seconds": 0.014647979500011843, "tokens": null, "cost": null}

@@ -24,9 +24,16 @@ public class EvidenceController {
         """;
     private final EvidenceService service;
 
-    public EvidenceController(PassageStore store, ChatModel chat, ObjectMapper mapper) {
-        service = new EvidenceService(store::search, input -> chat.call(new Prompt(List.of(
-                new SystemMessage(RULES), new UserMessage(input)))).getResult().getOutput().getText(), mapper);
+    public EvidenceController(PassageStore store, ChatModel chat, ObjectMapper mapper,
+                              jakarta.servlet.http.HttpServletResponse response) {
+        service = new EvidenceService(store::search, input -> {
+            var reply = chat.call(new Prompt(List.of(new SystemMessage(RULES), new UserMessage(input))));
+            var usage = reply.getMetadata().getUsage();
+            if (usage != null && usage.getTotalTokens() != null && usage.getTotalTokens() > 0) {
+                response.setIntHeader("X-Chat-Tokens", usage.getTotalTokens());
+            }
+            return reply.getResult().getOutput().getText();
+        }, mapper);
     }
 
     public record Request(List<UUID> papers, String question, PaperController.Strategy strategy) {}

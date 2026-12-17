@@ -16,9 +16,10 @@ public class PassageStore {
     private final TransactionTemplate tx;
     private final EmbeddingModel model;
 
-    public PassageStore(EmbeddingModel model, @Value("${DB_PASSWORD}") String password) {
+    public PassageStore(EmbeddingModel model, @Value("${DB_PASSWORD}") String password,
+                        @Value("${papers.url:jdbc:postgresql://localhost:5432/papers}") String url) {
         this.model = model;
-        var source = new DriverManagerDataSource("jdbc:postgresql://localhost:5432/papers", "postgres", password);
+        var source = new DriverManagerDataSource(url, "postgres", password);
         db = new JdbcTemplate(source);
         tx = new TransactionTemplate(new DataSourceTransactionManager(source));
         db.execute("CREATE EXTENSION IF NOT EXISTS vector");

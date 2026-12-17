@@ -14,4 +14,5 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - run: DB_PASSWORD=$(openssl rand -hex 24) docker compose config --quiet
       - run: mvn -B -ntp verify
